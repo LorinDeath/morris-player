@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var CACHE_VER = "20261201d";
+  var CACHE_VER = "202612011443a";
   var AUDIO_CACHE = "mg-audio-v1";
 
   var CONFIG = {
