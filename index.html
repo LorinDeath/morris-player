@@ -7,15 +7,89 @@
   <meta name="theme-color" content="#070305" />
   <meta name="referrer" content="no-referrer" />
   <title>МоррисГрад — музыка</title>
-  <base href="./" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    html, body {
+      background: #070305;
+      color: #f3e6d8;
+      margin: 0;
+      min-height: 100%;
+      height: 100%;
+    }
+    #boot-error {
+      display: none;
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      top: 12px;
+      z-index: 99999;
+      background: #2a0a10;
+      color: #f3e6d8;
+      border: 1px solid #d4b056;
+      padding: 14px 16px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 70%;
+      overflow: auto;
+    }
+    #boot-error-title {
+      color: #d4b056;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    #view-fallback {
+      padding: 24px 16px;
+      text-align: center;
+      font-family: Georgia, serif;
+      font-style: italic;
+      color: #b9a290;
+    }
+  </style>
+  <script>
+    /* ES5 only: keep this working even if app.js fails to parse. */
+    (function () {
+      var p = location.pathname || "/";
+      if (p.charAt(p.length - 1) !== "/" && !/\.[a-zA-Z0-9]+$/.test(p)) {
+        location.replace(p + "/" + (location.search || "") + (location.hash || ""));
+        return;
+      }
+      window.__mgError = function (msg) {
+        var el = document.getElementById("boot-error");
+        var t = document.getElementById("boot-error-text");
+        if (!el || !t) return;
+        el.style.display = "block";
+        var line = String(msg == null ? "unknown error" : msg);
+        if (t.textContent) t.appendChild(document.createTextNode("\n\n"));
+        t.appendChild(document.createTextNode(line));
+      };
+      window.onerror = function (m, s, l, c, e) {
+        var extra = (s ? (" @ " + s + ":" + l) : "");
+        window.__mgError((m || "Error") + extra);
+      };
+      if (window.addEventListener) {
+        window.addEventListener("unhandledrejection", function (ev) {
+          var r = ev && ev.reason;
+          var msg = r && (r.message || r.stack) ? (r.message || r.stack) : r;
+          window.__mgError("Promise: " + msg);
+        });
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/fonts.css?v=20261201c" />
+  <link rel="stylesheet" href="css/style.css?v=20261201c" />
+  <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 </head>
 <body>
+  <div id="boot-error" role="alert">
+    <div id="boot-error-title">Ошибка плеера</div>
+    <div id="boot-error-text"></div>
+  </div>
+
   <div class="atmosphere" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
@@ -35,7 +109,9 @@
       <button class="share-btn" id="shareBtn" type="button">Поделиться ботом</button>
     </header>
 
-    <main id="view" class="view"></main>
+    <main id="view" class="view">
+      <div id="view-fallback">Загрузка плеера…</div>
+    </main>
 
     <div id="miniPlayer" class="mini-player hidden">
       <div class="mini-cover" id="miniCover"></div>
@@ -45,7 +121,7 @@
       </div>
       <button class="icon-btn" id="miniPlay" type="button" aria-label="Играть">
         <svg class="i-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.14v13.72L19 12 8 5.14z"/></svg>
-        <svg class="i-pause hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h4z" transform="translate(-0 0)"/><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+        <svg class="i-pause hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
       </button>
     </div>
 
@@ -111,6 +187,7 @@
   <div id="toast" class="toast hidden"></div>
   <audio id="audio" preload="none" playsinline></audio>
 
-  <script src="js/app.js" defer></script>
+  <script src="js/catalog.js?v=20261201c"></script>
+  <script src="js/app.js?v=20261201c"></script>
 </body>
 </html>

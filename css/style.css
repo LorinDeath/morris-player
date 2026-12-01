@@ -61,7 +61,10 @@ a { color: var(--gold); }
 
 #app {
   position: relative; z-index: 3;
-  height: 100dvh; height: 100svh;
+  height: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100%;
   display: flex; flex-direction: column;
   padding-top: calc(var(--safe-top) + 6px);
   padding-bottom: calc(var(--safe-bot) + var(--tab-h) + 8px);

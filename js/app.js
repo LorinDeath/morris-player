@@ -19,8 +19,26 @@
   const IDB_NAME = "morrisgrad";
   const IDB_STORE = "media";
 
-  const $ = (sel, root = document) => root.querySelector(sel);
-  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+
+  function appBase() {
+    var path = location.pathname || "/";
+    if (path.charAt(path.length - 1) !== "/") {
+      if (/\.[a-zA-Z0-9]+$/.test(path)) path = path.substring(0, path.lastIndexOf("/") + 1);
+      else path = path + "/";
+    }
+    return path;
+  }
+  function assetUrl(rel) {
+    if (!rel) return "";
+    if (/^(https?:|data:|blob:)/i.test(rel)) return rel;
+    return appBase() + String(rel).replace(/^\//, "");
+  }
+  function showError(msg) {
+    if (typeof window.__mgError === "function") window.__mgError(msg);
+    else if (window.console && console.warn) console.warn(msg);
+  }
 
   const audio = $("#audio");
   const view = $("#view");
@@ -42,7 +60,7 @@
       const tw = telegram();
       const id = tw && tw.initDataUnsafe && tw.initDataUnsafe.user && tw.initDataUnsafe.user.id;
       return Number(id) === CONFIG.adminId;
-    } catch {
+    } catch (e) {
       return false;
     }
   }
@@ -51,7 +69,7 @@
     try {
       const v = JSON.parse(localStorage.getItem(key));
       return v == null ? fallback : v;
-    } catch {
+    } catch (e) {
       return fallback;
     }
   }
@@ -117,14 +135,14 @@
     const built = catalog.artists.slice();
     const extra = loadJSON(LS.artists, []);
     const map = new Map(built.map((a) => [a.id, a]));
-    for (const a of extra) map.set(a.id, { ...map.get(a.id), ...a });
+    for (const a of extra) map.set(a.id, Object.assign({}, map.get(a.id) || {}, a));
     return [...map.values()];
   }
   function allTracks() {
     const built = catalog.tracks.slice();
     const extra = loadJSON(LS.tracks, []);
     const map = new Map(built.map((t) => [t.id, t]));
-    for (const t of extra) map.set(t.id, { ...map.get(t.id), ...t });
+    for (const t of extra) map.set(t.id, Object.assign({}, map.get(t.id) || {}, t));
     return [...map.values()];
   }
   function artistById(id) {
@@ -141,7 +159,7 @@
     return t.artistName || "";
   }
   function coverUrl(t) {
-    return t.coverObjectUrl || t.cover || "";
+    return t.coverObjectUrl || assetUrl(t.cover || "");
   }
   function fmtTime(sec) {
     if (!isFinite(sec) || sec < 0) return "0:00";
@@ -150,7 +168,7 @@
     return m + ":" + String(s).padStart(2, "0");
   }
   function escapeHtml(s) {
-    return String(s ?? "")
+    return String(s != null ? s : "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -194,8 +212,13 @@
 
   /* ---------- telegram ---------- */
   function initTelegram() {
+    var tries = 0;
+    function attempt() {
     const tg = telegram();
-    if (!tg) return;
+    if (!tg) {
+      if (tries++ < 25) setTimeout(attempt, 100);
+      return;
+    }
     try {
       tg.ready();
       tg.expand();
@@ -205,8 +228,10 @@
       if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
       document.documentElement.style.setProperty("--tg-safe-area-inset-top", (tg.safeAreaInset && tg.safeAreaInset.top || 0) + "px");
       document.documentElement.style.setProperty("--tg-safe-area-inset-bottom", (tg.safeAreaInset && tg.safeAreaInset.bottom || 0) + "px");
-    } catch (e) {}
+    } catch (e) { showError("Telegram: " + (e && e.message ? e.message : e)); }
     syncTgButtons();
+    }
+    attempt();
   }
   function syncTgButtons() {
     const tg = telegram();
@@ -254,7 +279,7 @@
     }
     if (track.audio) {
       if (blobCache.has(track.audio)) return blobCache.get(track.audio);
-      const res = await fetch(track.audio, { cache: "force-cache" });
+      const res = await fetch(assetUrl(track.audio), { cache: "force-cache" });
       if (!res.ok) throw new Error("audio " + res.status);
       const b = await res.blob();
       blobCache.set(track.audio, b);
@@ -404,7 +429,7 @@
   }
   function fillFullPlayer() {
     if (!current) return;
-    const wide = current.coverWide || coverUrl(current);
+    const wide = assetUrl(current.coverWide) || coverUrl(current);
     $("#fpBg").style.backgroundImage = wide ? "url(\"" + wide + "\")" : "none";
     $("#fpCover").style.backgroundImage = coverUrl(current) ? "url(\"" + coverUrl(current) + "\")" : "none";
     $("#fpTitle").textContent = current.title || "";
@@ -459,7 +484,7 @@
             const n = tracksOfArtist(a.id).length;
             return (
               '<button class="artist-card" data-go="#/artist/' + encodeURIComponent(a.id) + '" type="button">' +
-                '<div class="ava" style="background-image:url(\'' + escapeHtml(a.avatar || "") + "')\"></div>" +
+                '<div class="ava" style="background-image:url(\'' + escapeHtml(assetUrl(a.avatar || "")) + "')\"></div>" +
                 "<h3>" + escapeHtml(a.name) + "</h3>" +
                 "<p>" + n + " " + plural(n, "трек", "трека", "треков") + "</p>" +
               "</button>"
@@ -476,8 +501,8 @@
     const tracks = tracksOfArtist(a.id);
     return (
       '<div class="artist-hero">' +
-        '<div class="banner" style="background-image:url(\'' + escapeHtml(a.banner || a.avatar || "") + "')\"></div>" +
-        '<div class="ava" style="background-image:url(\'' + escapeHtml(a.avatar || "") + "')\"></div>" +
+        '<div class="banner" style="background-image:url(\'' + escapeHtml(assetUrl(a.banner || a.avatar || "")) + "')\"></div>" +
+        '<div class="ava" style="background-image:url(\'' + escapeHtml(assetUrl(a.avatar || "")) + "')\"></div>" +
         "<h1>" + escapeHtml(a.name) + "</h1>" +
         '<div class="bio">' + escapeHtml(a.bio || "") + "</div>" +
       "</div>" +
@@ -742,18 +767,44 @@
   }
 
   /* ---------- admin saves ---------- */
+  function loadImage(url) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error("image")); };
+      img.src = url;
+    });
+  }
   async function fileToJpegBlob(file, size) {
     if (!file) return null;
-    const bmp = await createImageBitmap(file);
     const s = size || 800;
-    const side = Math.min(bmp.width, bmp.height);
-    const sx = (bmp.width - side) / 2;
-    const sy = (bmp.height - side) / 2;
+    var src = file;
+    var bmp = null;
+    if (typeof createImageBitmap === "function") {
+      try { bmp = await createImageBitmap(file); } catch (e) { bmp = null; }
+    }
+    if (!bmp) {
+      var tmp = URL.createObjectURL(file);
+      try { src = await loadImage(tmp); }
+      finally { URL.revokeObjectURL(tmp); }
+    } else {
+      src = bmp;
+    }
+    const side = Math.min(src.width, src.height);
+    const sx = (src.width - side) / 2;
+    const sy = (src.height - side) / 2;
     const canvas = document.createElement("canvas");
     canvas.width = s;
     canvas.height = s;
-    canvas.getContext("2d").drawImage(bmp, sx, sy, side, side, 0, 0, s, s);
-    return await new Promise((res) => canvas.toBlob((b) => res(b), "image/jpeg", 0.86));
+    canvas.getContext("2d").drawImage(src, sx, sy, side, side, 0, 0, s, s);
+    if (canvas.toBlob) {
+      return await new Promise(function (res) { canvas.toBlob(function (b) { res(b); }, "image/jpeg", 0.86); });
+    }
+    var data = canvas.toDataURL("image/jpeg", 0.86);
+    var bin = atob(data.split(",")[1]);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: "image/jpeg" });
   }
   async function blobToObjectUrl(blob) {
     if (!blob) return "";
@@ -878,8 +929,13 @@
   }
 
   /* ---------- events ---------- */
+  function on(id, ev, fn) {
+    var el = typeof id === "string" ? $(id) : id;
+    if (!el) return;
+    el.addEventListener(ev, fn);
+  }
   function bindGlobal() {
-    $("#shareBtn").onclick = shareBot;
+    on("#shareBtn", "click", shareBot);
     $("#fpShare").onclick = shareBot;
     $("#brandHome").onclick = () => go("#/");
     $("#navBack").onclick = onBack;
@@ -958,18 +1014,31 @@
   }
 
   async function boot() {
-    initTelegram();
-    bindGlobal();
+    try { initTelegram(); } catch (e) { showError("Telegram init: " + (e && e.message ? e.message : e)); }
+    try { bindGlobal(); } catch (e) { showError("UI: " + (e && e.message ? e.message : e)); }
     try {
-      const res = await fetch("data/catalog.json");
-      catalog = await res.json();
+      if (window.MG_CATALOG && window.MG_CATALOG.tracks) {
+        catalog = window.MG_CATALOG;
+      } else {
+        const res = await fetch(assetUrl("data/catalog.json") + "?v=20261201c");
+        catalog = await res.json();
+      }
     } catch (e) {
-      view.innerHTML = '<div class="empty">Не удалось загрузить каталог.</div>';
-      return;
+      showError("Каталог: " + (e && e.message ? e.message : e));
+      catalog = { artists: [], tracks: [] };
     }
-    await hydrateLocalMedia();
-    render();
+    try { render(); } catch (e) { showError("Render: " + (e && e.message ? e.message : e)); }
+    hydrateLocalMedia()
+      .then(function () { try { render(); } catch (e) {} })
+      .catch(function (e) { /* local media is optional */ });
   }
 
-  boot();
+  try {
+    var bootPromise = boot();
+    if (bootPromise && bootPromise.catch) bootPromise.catch(function (e) {
+      showError("Boot: " + (e && e.message ? e.message : e));
+    });
+  } catch (e) {
+    showError("Boot: " + (e && e.message ? e.message : e));
+  }
 })();
