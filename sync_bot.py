@@ -239,7 +239,7 @@ def is_cmd(text: str, name: str) -> bool:
 def clean_title(raw: str) -> str:
     s = (raw or "").strip()
     s = re.sub(r"\.(mp3|wav|m4a|ogg|flac|aac|wma)$", "", s, flags=re.I)
-    s = re.sub(r"^[\s\-_]*lorin\s*death\s*[-–—:_]+", "", s, flags=re.I)
+    s = re.sub(r"^[\s\-_]*lorin\s*death\s*[-–—:_]*\s*", "", s, flags=re.I)
     s = re.sub(r"^[\s\-_]*(\d{1,3})(\s*[-.)]\s*|\s+)", "", s)
     s = re.sub(r"[_]+", " ", s)
     s = re.sub(r"\s+", " ", s).strip(" -–—_.")

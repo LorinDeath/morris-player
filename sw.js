@@ -1,5 +1,5 @@
 /* MorrisGrad player service worker. App shell + audio cache. */
-var VERSION = "202612011443a";
+var VERSION = "202612011446";
 var SHELL = "mg-shell-" + VERSION;
 var AUDIO = "mg-audio-v1";
 
