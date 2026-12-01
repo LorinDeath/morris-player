@@ -4,3 +4,4 @@ screenshots/
 .idea/
 
 state/
+__pycache__/
