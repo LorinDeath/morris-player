@@ -458,17 +458,16 @@ def apply_bot_shell() -> dict:
     photo_ok = False
     photo_err = ""
     if avatar.exists():
-        for method, field in (
-            ("setMyProfilePhoto", "photo"),
-            ("setMyProfilePhoto", "file"),
-        ):
-            r = api_file(method, {}, field, avatar, "image/jpeg")
-            if r.get("ok"):
-                photo_ok = True
-                photo_err = ""
-                break
-            photo_err = r.get("description") or r.get("error_code") or "failed"
-            # also try input object style? already failed
+        # Bot API InputProfilePhotoStatic: photo is an InputFile via attach://
+        r = api_file(
+            "setMyProfilePhoto",
+            {"photo": json.dumps({"type": "static", "photo": "attach://pic"})},
+            "pic",
+            avatar,
+            "image/jpeg",
+        )
+        photo_ok = bool(r.get("ok"))
+        photo_err = "" if photo_ok else (r.get("description") or "failed")
         report["setMyProfilePhoto"] = photo_ok
         report["setMyProfilePhoto_error"] = photo_err
         report["bot_avatar"] = str(avatar)
