@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#070305" />
+  <meta name="referrer" content="no-referrer" />
+  <title>МоррисГрад — музыка</title>
+  <base href="./" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div id="app">
+    <header class="topbar">
+      <button class="icon-btn back-btn hidden" id="navBack" type="button" aria-label="Назад">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="brand" id="brandHome">
+        <span class="brand-mark">♦</span>
+        <div>
+          <div class="brand-title">МоррисГрад</div>
+          <div class="brand-sub">музыка</div>
+        </div>
+      </div>
+      <button class="share-btn" id="shareBtn" type="button">Поделиться ботом</button>
+    </header>
+
+    <main id="view" class="view"></main>
+
+    <div id="miniPlayer" class="mini-player hidden">
+      <div class="mini-cover" id="miniCover"></div>
+      <div class="mini-meta" id="miniMeta">
+        <div class="mini-title" id="miniTitle"></div>
+        <div class="mini-artist" id="miniArtist"></div>
+      </div>
+      <button class="icon-btn" id="miniPlay" type="button" aria-label="Играть">
+        <svg class="i-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.14v13.72L19 12 8 5.14z"/></svg>
+        <svg class="i-pause hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h4z" transform="translate(-0 0)"/><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+      </button>
+    </div>
+
+    <nav class="tabbar" id="tabbar">
+      <button data-route="/" type="button"><span class="tab-ico">⌂</span><span>Главная</span></button>
+      <button data-route="/artists" type="button"><span class="tab-ico">✦</span><span>Артисты</span></button>
+      <button data-route="/favorites" type="button"><span class="tab-ico">♥</span><span>Любимое</span></button>
+      <button data-route="/playlists" type="button"><span class="tab-ico">☰</span><span>Плейлисты</span></button>
+      <button data-route="/admin" type="button" id="adminTab" class="hidden"><span class="tab-ico">⚙</span><span>Админ</span></button>
+    </nav>
+  </div>
+
+  <div id="fullPlayer" class="full-player hidden" aria-hidden="true">
+    <div class="fp-bg" id="fpBg"></div>
+    <div class="fp-shade"></div>
+    <div class="fp-inner">
+      <div class="fp-top">
+        <button class="icon-btn" id="fpClose" type="button" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="fp-now">сейчас звучит</div>
+        <button class="icon-btn" id="fpShare" type="button" aria-label="Поделиться">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 12h8M14 8l4 4-4 4M7 5H5a2 2 0 00-2 2v10a2 2 0 002 2h2"/></svg>
+        </button>
+      </div>
+      <div class="fp-cover-wrap">
+        <div class="ornament tl"></div><div class="ornament tr"></div>
+        <div class="ornament bl"></div><div class="ornament br"></div>
+        <div class="fp-cover" id="fpCover"></div>
+      </div>
+      <div class="fp-info">
+        <h2 class="fp-title" id="fpTitle"></h2>
+        <button class="fp-artist" id="fpArtist" type="button"></button>
+      </div>
+      <div class="fp-progress">
+        <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Прогресс" />
+        <div class="fp-times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+      </div>
+      <div class="fp-controls">
+        <button class="icon-btn heart" id="fpHeart" type="button" aria-label="Любимое">♥</button>
+        <button class="ctrl prev" id="fpPrev" type="button" aria-label="Предыдущий">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M6 6h2v12H6zM18 6l-10 6 10 6z"/></svg>
+        </button>
+        <button class="ctrl play" id="fpPlay" type="button" aria-label="Играть">
+          <svg class="i-play" viewBox="0 0 24 24" width="34" height="34" fill="currentColor"><path d="M8 5.2v13.6L20 12 8 5.2z"/></svg>
+          <svg class="i-pause hidden" viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><rect x="6" y="5" width="4.5" height="14"/><rect x="13.5" y="5" width="4.5" height="14"/></svg>
+        </button>
+        <button class="ctrl next" id="fpNext" type="button" aria-label="Следующий">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M16 6h2v12h-2zM6 6l10 6-10 6z"/></svg>
+        </button>
+        <button class="icon-btn" id="fpAdd" type="button" aria-label="В плейлист">＋</button>
+      </div>
+      <button class="lyrics-toggle" id="lyricsToggle" type="button">Текст песни</button>
+      <div class="lyrics hidden" id="lyrics"></div>
+    </div>
+  </div>
+
+  <div id="sheet" class="sheet hidden" aria-hidden="true">
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <div class="sheet-card" id="sheetCard"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <audio id="audio" preload="none" playsinline></audio>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
