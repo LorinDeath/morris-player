@@ -80,8 +80,8 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="css/fonts.css?v=20261201c" />
-  <link rel="stylesheet" href="css/style.css?v=20261201c" />
+  <link rel="stylesheet" href="css/fonts.css?v=20261201d" />
+  <link rel="stylesheet" href="css/style.css?v=20261201d" />
   <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 </head>
 <body>
@@ -129,6 +129,7 @@
       <button data-route="/" type="button"><span class="tab-ico">⌂</span><span>Главная</span></button>
       <button data-route="/artists" type="button"><span class="tab-ico">✦</span><span>Артисты</span></button>
       <button data-route="/favorites" type="button"><span class="tab-ico">♥</span><span>Любимое</span></button>
+      <button data-route="/downloaded" type="button"><span class="tab-ico">↓</span><span>Скачанные</span></button>
       <button data-route="/playlists" type="button"><span class="tab-ico">☰</span><span>Плейлисты</span></button>
       <button data-route="/admin" type="button" id="adminTab" class="hidden"><span class="tab-ico">⚙</span><span>Админ</span></button>
     </nav>
@@ -174,6 +175,19 @@
         </button>
         <button class="icon-btn" id="fpAdd" type="button" aria-label="В плейлист">＋</button>
       </div>
+      <div class="fp-extra">
+        <button class="icon-btn mode" id="fpShuffle" type="button" aria-label="Перемешать" title="Перемешать">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h3.5l8 10H20"/><path d="M18 5l2 2-2 2"/><path d="M18 15l2 2-2 2"/><path d="M4 17h3.5L10 14"/><path d="M14 10l1.5-1.8H20"/></svg>
+        </button>
+        <button class="icon-btn mode" id="fpRepeat" type="button" aria-label="Повтор" title="Повтор">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M17 1l4 3-4 3"/><path d="M3 11V8a4 4 0 014-4h14"/><path d="M7 23l-4-3 4-3"/><path d="M21 13v3a4 4 0 01-4 4H3"/></svg>
+          <span class="repeat-one" id="fpRepeatOne">1</span>
+        </button>
+        <button class="icon-btn mode dl-btn" id="fpDownload" type="button" aria-label="Скачать" title="Скачать для офлайна">
+          <svg class="i-dl" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span class="dl-pct" id="fpDlPct"></span>
+        </button>
+      </div>
       <button class="lyrics-toggle" id="lyricsToggle" type="button">Текст песни</button>
       <div class="lyrics hidden" id="lyrics"></div>
     </div>
@@ -185,9 +199,32 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <audio id="audio" preload="none" playsinline></audio>
 
-  <script src="js/catalog.js?v=20261201c"></script>
-  <script src="js/app.js?v=20261201c"></script>
+  <div id="onboard" class="onboard hidden" aria-hidden="true">
+    <div class="onboard-card">
+      <div class="kicker">МоррисГрад</div>
+      <div class="onboard-slide" data-slide="0">
+        <h2>Музыка Lorin Death</h2>
+        <p>Это плеер МоррисГрада. Открой список, нажми на песню — и она зазвучит здесь, с текстом и обложкой.</p>
+      </div>
+      <div class="onboard-slide hidden" data-slide="1">
+        <h2>Слушай даже без сети</h2>
+        <p>Нажми стрелку на треке — и он сохранится в скрытый кэш приложения. Скачанные песни живут во вкладке «Скачанные».</p>
+      </div>
+      <div class="onboard-slide hidden" data-slide="2">
+        <h2>Делись только ботом</h2>
+        <p>Файлы отсюда не пересылаются. Чтобы пригласить кого-то, отправь ссылку на бота — кнопка «Поделиться ботом».</p>
+      </div>
+      <div class="onboard-nav">
+        <div class="onboard-dots" id="onboardDots"><i class="on"></i><i></i><i></i></div>
+        <button type="button" class="btn" id="onboardNext">Далее</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio" preload="metadata" playsinline webkit-playsinline></audio>
+
+  <script src="js/catalog.js?v=20261201d"></script>
+  <script src="js/app.js?v=20261201d"></script>
 </body>
 </html>

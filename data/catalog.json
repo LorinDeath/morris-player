@@ -6,13 +6,6 @@
       "bio": "Голос МоррисГрада. Песни о тьме, нежности и тех, кого этот мир не отпускает.",
       "avatar": "covers/artist-lorin.jpg",
       "banner": "covers/somnitelno-i-pust-wide.jpg"
-    },
-    {
-      "id": "niro-invocate",
-      "name": "Niro Invocate",
-      "bio": "Призыватель из МоррисГрада. В «Великом призыве» его голос звучит рядом с Лорин.",
-      "avatar": "covers/artist-niro.jpg",
-      "banner": "covers/velikiy-prizyv-wide.jpg"
     }
   ],
   "tracks": [
@@ -58,7 +51,6 @@
       "artistId": "lorin-death",
       "artistName": "Lorin Death",
       "featured": {
-        "id": "niro-invocate",
         "name": "Niro Invocate"
       },
       "cover": "covers/velikiy-prizyv.jpg",

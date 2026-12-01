@@ -2,3 +2,5 @@
 screenshots/
 *.log
 .idea/
+
+state/
